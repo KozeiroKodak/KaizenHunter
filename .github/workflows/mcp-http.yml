@@ -36,4 +36,4 @@ jobs:
       - name: Type-check MCP function and tests
         run: deno check supabase/functions/kaizen-mcp/index.ts tests/test_mcp_http.ts
       - name: MCP HTTP regression tests
-        run: deno test --allow-none tests/test_mcp_http.ts
+        run: deno test tests/test_mcp_http.ts
