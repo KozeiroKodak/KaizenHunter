@@ -54,6 +54,10 @@ O [avaliador de melhorias](docs/CONTINUOUS_IMPROVEMENT.md) compara métricas e e
 - A melhoria contínua só pode ser incorporada após homologação independente quando aplicável.
 - Mudanças de aplicativo devem seguir o OTA oficial do próprio projeto quando aplicável; este repositório não implementa um OTA.
 
+## Licença
+
+Distribuído sob a [Apache License, Version 2.0](LICENSE). O licenciamento permite uso, modificação e redistribuição conforme suas condições. Os mecanismos de governança são distribuídos **sem garantia de ausência de falhas** e não substituem revisão independente nem controles de produção.
+
 ## Qualidade e desenvolvimento
 
 Leia [AGENTS.md](AGENTS.md), [KAIZEN.md](KAIZEN.md), [PIM.md](PIM.md), [MTP.md](MTP.md) e [QUALITY_GATE.md](QUALITY_GATE.md).
