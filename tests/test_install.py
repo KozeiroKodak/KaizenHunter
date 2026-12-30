@@ -51,6 +51,13 @@ class InstallerTests(unittest.TestCase):
     def test_target_same_source_blocks(self):
         self.assertEqual(bootstrap(self.source, apply=True, source=self.source)["status"], "BLOCK")
 
+    def test_target_symlink_blocks(self):
+        alias = self.root / "alias"
+        alias.symlink_to(self.target, target_is_directory=True)
+        result = bootstrap(alias, apply=True, source=self.source)
+        self.assertEqual(result["status"], "BLOCK")
+        self.assertFalse((self.target / "AGENTS.md").exists())
+
     def test_policy_dir_symlink_blocks(self):
         other = self.root / "other"
         other.mkdir()
