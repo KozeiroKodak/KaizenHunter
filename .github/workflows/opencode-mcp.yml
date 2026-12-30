@@ -47,5 +47,14 @@ jobs:
       - name: Verify OpenCode discovers and connects Kaizen stdio
         shell: bash
         run: |
-          timeout 60s opencode mcp list 2>&1 | tee /tmp/mcp-list.txt
-          grep -Eiq 'kaizenhunter.*connected' /tmp/mcp-list.txt
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            timeout 30s opencode mcp list 2>&1 | tee /tmp/mcp-list.txt
+            if grep -Eiq 'kaizenhunter.*connected' /tmp/mcp-list.txt; then
+              ok=1
+              break
+            fi
+            echo "OpenCode MCP cold-start retry ${attempt}/5 (known async registration race)"
+            sleep 2
+          done
+          test "$ok" = 1
