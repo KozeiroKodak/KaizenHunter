@@ -11,6 +11,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
+      # This repository uses Git SHA-256 object IDs (64 hex characters).
+      # actions/checkout defaults to initializing SHA-1 unless .git already exists.
+      - name: Initialize SHA-256 repository
+        run: git init --object-format=sha256 "$GITHUB_WORKSPACE"
       # Fetch a named branch, rather than an event's ephemeral merge SHA.
       # The following step checks the exact event HEAD and fails closed.
       - name: Check out exact source branch
