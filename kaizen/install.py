@@ -30,7 +30,10 @@ def _root(root):
 
 def prepare(target, source=None):
     """Return (files, problems) without writing anything."""
-    target = pathlib.Path(target).resolve()
+    input_target = pathlib.Path(target)
+    if input_target.is_symlink():
+        return {}, ["target:symlink-not-allowed"]
+    target = input_target.resolve()
     source = pathlib.Path(source or pathlib.Path(__file__).resolve().parents[1]).resolve()
     if not target.is_dir() or target.is_symlink():
         return {}, ["target:not-directory"]
@@ -67,6 +70,8 @@ def bootstrap(target, apply=False, source=None):
     created_dir = not policy_dir.exists()
     try:
         policy_dir.mkdir(exist_ok=True)
+        if policy_dir.is_symlink() or not policy_dir.is_dir():
+            raise OSError("unsafe-policy-directory")
         for dest, data in files.items():
             # Exclusive creation defends against races and existing files.
             with dest.open("xb") as handle:
