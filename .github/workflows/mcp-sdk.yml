@@ -1,0 +1,41 @@
+name: MCP official SDK compatibility
+
+on:
+  pull_request:
+    paths:
+      - 'kaizen/mcp_server.py'
+      - 'tests/mcp_sdk_stdio_probe.py'
+      - '.github/workflows/mcp-sdk.yml'
+  push:
+    paths:
+      - 'kaizen/mcp_server.py'
+      - 'tests/mcp_sdk_stdio_probe.py'
+      - '.github/workflows/mcp-sdk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  python-sdk-stdio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - name: Checkout exact SHA-256 commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify head checkout
+        shell: bash
+        run: |
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install official MCP SDK v2 (test only)
+        run: python -m pip install --disable-pip-version-check 'mcp==2.4.1'
+      - name: Test actual SDK-to-server stdio interoperability
+        run: python tests/mcp_sdk_stdio_probe.py

@@ -1,0 +1,60 @@
+name: OpenCode MCP real-client smoke
+
+on:
+  pull_request:
+    paths:
+      - 'kaizen/mcp_server.py'
+      - '.github/workflows/opencode-mcp.yml'
+  push:
+    paths:
+      - 'kaizen/mcp_server.py'
+      - '.github/workflows/opencode-mcp.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  opencode-stdio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GIT_DEFAULT_HASH: sha256
+      CI: true
+    steps:
+      - name: Checkout SHA-256 repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact ref
+        shell: bash
+        run: |
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned OpenCode CLI in ephemeral runner
+        run: npm install --global '@opencode/cli@2.6.6'
+      - name: Register Kaizen MCP through OpenCode CLI in ephemeral runner
+        shell: bash
+        run: |
+          opencode mcp add kaizenhunter --global --env KAIZEN_REPO_ROOT="$PWD" -- python -m kaizen.mcp_server
+      - name: Verify OpenCode discovers and connects Kaizen stdio
+        shell: bash
+        run: |
+          ok=0
+          for attempt in 1 2 3 4 5; do
+            timeout 30s opencode mcp list 2>&1 | tee /tmp/mcp-list.txt
+            if grep -Eiq 'kaizenhunter.*connected' /tmp/mcp-list.txt; then
+              ok=1
+              break
+            fi
+            echo "OpenCode MCP cold-start retry ${attempt}/5 (known async registration race)"
+            sleep 2
+          done
+          test "$ok" = 1
