@@ -1,0 +1,39 @@
+name: Kaizen MCP HTTP staging checks
+
+on:
+  push:
+    paths:
+      - "supabase/functions/kaizen-mcp/**"
+      - "tests/test_mcp_http.ts"
+      - ".github/workflows/mcp-http.yml"
+  pull_request:
+    paths:
+      - "supabase/functions/kaizen-mcp/**"
+      - "tests/test_mcp_http.ts"
+      - ".github/workflows/mcp-http.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-mcp-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate exact SHA-256 checkout
+        shell: bash
+        run: |
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.6.4
+      - name: Type-check MCP function and tests
+        run: deno check supabase/functions/kaizen-mcp/index.ts tests/test_mcp_http.ts
+      - name: MCP HTTP regression tests
+        run: deno test tests/test_mcp_http.ts
