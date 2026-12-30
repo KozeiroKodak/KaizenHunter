@@ -10,6 +10,10 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.11', '3.13']
     # actions/checkout removes an unconfigured .git directory and invokes git init.
     # Set Git's object format for that exact invocation, not a disposable pre-init.
     env:
@@ -36,6 +40,40 @@ jobs:
           }
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
       - name: Unit tests
         run: python -m unittest discover -s tests -v
+      - name: Smoke test CLI contracts
+        run: |
+          python -m kaizen.cli examples/report-valid.json
+          python -m kaizen.improvement examples/improvement-proposal.json
+      - name: End-to-end gate against checked-out HEAD
+        run: |
+          python - <<'PY'
+          import hashlib
+          import subprocess
+          from pathlib import Path
+          from kaizen.check import check
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+          head = git("rev-parse", "HEAD")
+          branch = git("symbolic-ref", "--short", "HEAD")
+          assert len(head) == 64
+          report = {
+              "scope": "CI self-check",
+              "authorization": True,
+              "base_sha": head,
+              "head_sha": head,
+              "branch": branch,
+              "tests": {"status": "passed"},
+              "regression": {"status": "passed"},
+              "rollback": "git revert",
+              "evidence": [{
+                  "path": "README.md",
+                  "sha256": hashlib.sha256(Path("README.md").read_bytes()).hexdigest(),
+              }],
+          }
+          findings = check(report, Path("."))
+          assert not findings, findings
+          PY
