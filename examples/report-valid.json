@@ -1,0 +1,12 @@
+{
+  "scope": "documentation-only",
+  "authorization": true,
+  "base_sha": "example-base",
+  "head_sha": "example-head",
+  "tests": {"status": "passed"},
+  "regression": {"status": "not_applicable", "reason": "No executable code changed"},
+  "rollback": "Revert documentation commit",
+  "evidence": ["example-only: replace with real test evidence"],
+  "risk": "low",
+  "release": false
+}
