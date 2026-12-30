@@ -88,7 +88,13 @@ def verify_local(report, repo):
                 continue
             # Evidence must be committed in HEAD (not an untracked, mutable file).
             _git(repo, "cat-file", "-e", "HEAD:" + path)
-            committed = _git(repo, "show", "HEAD:" + path).encode("utf-8")
+            blob = subprocess.run(
+                ["git", "-C", str(repo), "show", "HEAD:" + path],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=15,
+            )
+            if blob.returncode:
+                raise ValueError("git:blob-unavailable")
+            committed = blob.stdout
             content = candidate.read_bytes()
             if hashlib.sha256(content).hexdigest() != digest or content != committed:
                 failures.append(prefix + ":hash-or-commit-mismatch")
