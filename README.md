@@ -20,6 +20,17 @@ python -m kaizen.improvement examples/improvement-proposal.json
 
 O `report.json` combinado precisa satisfazer simultaneamente [os critérios declarativos](QUALITY_GATE.md) e [a integridade de arquivos e Git](docs/VERIFICATION.md): branch, base SHA, HEAD SHA e evidências como objetos com caminho e SHA-256. O exemplo `examples/report-valid.json` é apenas para a etapa **declarativa**, não para a etapa de integridade Git. A ferramenta `kaizen.check` é o gate combinado e **falha se qualquer etapa falhar**.
 
+## Instalação em outros projetos
+
+O instalador [conservador](docs/INSTALL.md) funciona em qualquer repositório Git local sem sobrescrever arquivos:
+
+```sh
+python -m kaizen.install /caminho/do/projeto           # somente diagnóstico
+python -m kaizen.install /caminho/do/projeto --apply   # cria arquivos novos
+```
+
+Se já existir `AGENTS.md`, bloqueia a instalação, preservando as regras originais. Não cria commit nem publica alterações.
+
 ## MCP stdio — experimental
 
 ```sh
