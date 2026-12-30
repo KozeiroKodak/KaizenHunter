@@ -12,7 +12,7 @@ class LocalEvidenceTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.repo = pathlib.Path(self.directory.name)
-        self.git("init", "-q")
+        self.git("init", "-q", "--object-format=sha256")
         self.git("config", "user.name", "Kaizen Test")
         self.git("config", "user.email", "kaizen@example.invalid")
         (self.repo / "evidence.txt").write_text("verified\n", encoding="utf-8")
@@ -27,6 +27,10 @@ class LocalEvidenceTests(unittest.TestCase):
 
     def git(self, *args):
         return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
+
+    def test_uses_sha256_git_objects(self):
+        self.assertEqual(len(self.head), 64)
+        self.assertEqual(self.git("rev-parse", "--show-object-format"), "sha256")
 
     def test_valid_committed_evidence(self):
         self.assertEqual(verify_local(self.report, self.repo), [])
