@@ -27,7 +27,7 @@ export KAIZEN_REPO_ROOT=/caminho/absoluto/do/projeto
 python -m kaizen.mcp_server
 ```
 
-Este adaptador suporta **somente o protocolo legado 2025-11-25**, oferece duas ferramentas **somente leitura** e não dá aos agentes acesso à escrita, shell ou publicação. Consulte [MCP](docs/MCP.md) antes da integração. Compatibilidade com Claude, GPT, Grok, OpenCode e outros **depende das interfaces efetivamente suportadas por cada cliente**, não está homologada.
+Este adaptador implementa as operações de ferramentas do MCP **2025-11-25 (legado)** e **2026-07-28 (stateless)**, oferece duas ferramentas **somente leitura** e não dá aos agentes acesso à escrita, shell ou publicação. Consulte [MCP](docs/MCP.md) antes da integração. Compatibilidade com Claude, GPT, Grok, OpenCode e outros **depende das interfaces efetivamente suportadas por cada cliente**. Ainda faltam ensaios com SDKs oficiais e clientes reais.
 
 ## Melhoria contínua
 
