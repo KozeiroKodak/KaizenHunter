@@ -1,0 +1,16 @@
+{
+  "id": "EXAMPLE-KAIZEN-001",
+  "hypothesis": "Reduce measured latency while preserving reliability",
+  "baseline": 100,
+  "candidate": 80,
+  "direction": "lower",
+  "evidence": ["reports/benchmark-example.json"],
+  "guardrails": [
+    {
+      "name": "reliability",
+      "baseline": "0.99",
+      "candidate": "0.99",
+      "direction": "higher"
+    }
+  ]
+}
